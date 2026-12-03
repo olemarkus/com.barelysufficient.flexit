@@ -54,7 +54,6 @@ const RESET_FILTER_CAPABILITY = 'button.reset_filter';
 const REGISTRY_SETTING_SUPPRESSION_WINDOW_MS = 30_000;
 const SETTING_SYNC_TOLERANCE = 0.1;
 const REQUIRED_CAPABILITIES = [
-  'measure_temperature.supply',
   'measure_temperature.exhaust',
   'dehumidification_active',
   'free_cooling_active',

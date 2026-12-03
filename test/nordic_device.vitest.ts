@@ -236,16 +236,13 @@ describe('Nordic device', () => {
     expect(registryStub.register.calledOnceWithExactly('test_unit', device)).toBe(true);
   });
 
-  it('adds supply air temperature and de-icing capabilities during onInit when missing', async () => {
+  it('adds the de-icing capability during onInit when missing', async () => {
     const device = new DeviceClass();
-    device.hasCapability.withArgs('measure_temperature.supply').returns(false);
     device.hasCapability.withArgs('deicing_active').returns(false);
 
     await device.onInit();
 
-    expect(device.addCapability.calledWithExactly('measure_temperature.supply')).toBe(true);
-    expect(device.addCapability.calledWithExactly('deicing_active')).toBe(true);
-    expect(device.addCapability.callCount).toBe(2);
+    expect(device.addCapability.calledOnceWithExactly('deicing_active')).toBe(true);
     expect(registryStub.register.calledOnceWithExactly('test_unit', device)).toBe(true);
   });
 
@@ -794,24 +791,6 @@ describe('Nordic device', () => {
     expect(registryStub.setFreeCoolingDtStart.called).toBe(false);
     expect(registryStub.setFreeCoolingDtStop.called).toBe(false);
     expect(registryStub.setDeicingEnabled.called).toBe(false);
-  });
-
-  it('ignores read-only label settings when settings change', async () => {
-    const device = new DeviceClass();
-    await device.onInit();
-
-    await device.onSettings({
-      newSettings: {
-        deicing_active_time: '420 s',
-        deicing_off_time_ramp_end_temperature: '-9 °C',
-      },
-      changedKeys: ['deicing_active_time', 'deicing_off_time_ramp_end_temperature'],
-    });
-
-    const calledRegistryMethods = Object.entries(registryStub)
-      .filter(([name, stub]) => name !== 'register' && (stub as sinon.SinonStub).called)
-      .map(([name]) => name);
-    expect(calledRegistryMethods).toEqual([]);
   });
 
   it('writes changed fan profile settings by mode', async () => {

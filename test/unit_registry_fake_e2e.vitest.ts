@@ -1011,21 +1011,15 @@ describe('UnitRegistry fake-unit e2e', { timeout: 10000 }, () => {
     expect(device.getSetting('deicing_exhaust_fan_percent')).toBe(60);
   });
 
-  it('syncs de-icing settings and read-only de-icing values from the unit', async () => {
+  it('syncs de-icing and free cooling dT settings from the unit', async () => {
     const device = makeMockDevice(SERVER_BIND_ADDRESS, serverPort, 4380);
     registry.register('test_unit', device);
 
     await waitFor(() => {
       (registry as any).pollUnit('test_unit');
-      return device.getSetting('deicing_off_time_ramp_end_temperature') === '-9 °C';
+      return device.getSetting('deicing_exhaust_fan_percent') === 75;
     });
 
-    expect(device.getSetting('deicing_rotor_start_temperature')).toBe('0 °C');
-    expect(device.getSetting('deicing_fan_start_temperature')).toBe('0 °C');
-    expect(device.getSetting('deicing_active_time')).toBe('420 s');
-    expect(device.getSetting('deicing_max_off_time')).toBe('6900 s');
-    expect(device.getSetting('deicing_off_time_ramp_start_temperature')).toBe('0 °C');
-    expect(device.getSetting('deicing_min_off_time')).toBe('1800 s');
     expect(device.getSetting('free_cooling_dt_start_k')).toBe(1.5);
     expect(device.getSetting('free_cooling_dt_stop_k')).toBe(0.5);
     expect(device.getSetting('deicing_enabled')).toBe(true);

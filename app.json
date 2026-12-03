@@ -682,7 +682,6 @@
       "capabilities": [
         "measure_temperature",
         "measure_temperature.outdoor",
-        "measure_temperature.supply",
         "measure_temperature.exhaust",
         "measure_temperature.extract",
         "target_temperature",
@@ -744,11 +743,6 @@
             "en": "Outdoor air temperature"
           }
         },
-        "measure_temperature.supply": {
-          "title": {
-            "en": "Supply air temperature"
-          }
-        },
         "measure_temperature.exhaust": {
           "title": {
             "en": "Exhaust air temperature"
@@ -761,7 +755,7 @@
         },
         "target_temperature": {
           "title": {
-            "en": "Supply air setpoint"
+            "en": "Supply air target temperature"
           },
           "min": 10,
           "max": 30,
@@ -914,10 +908,10 @@
               "id": "target_temperature_home",
               "type": "number",
               "label": {
-                "en": "Supply air setpoint, home"
+                "en": "Target temperature, home"
               },
               "hint": {
-                "en": "Used in Home, High, Fireplace, and Cooker operation. The supply air temperature the unit regulates towards."
+                "en": "Used in Home, High, Fireplace, and Cooker operation."
               },
               "units": {
                 "en": "degC"
@@ -931,10 +925,10 @@
               "id": "target_temperature_away",
               "type": "number",
               "label": {
-                "en": "Supply air setpoint, away"
+                "en": "Target temperature, away"
               },
               "hint": {
-                "en": "Used in Away operation. The supply air temperature the unit regulates towards."
+                "en": "Used in Away operation."
               },
               "units": {
                 "en": "degC"
@@ -1009,10 +1003,7 @@
               "value": 600,
               "min": 0,
               "max": 18000,
-              "step": 1,
-              "hint": {
-                "en": "Once free cooling has started, it runs at least this long before it can stop."
-              }
+              "step": 1
             },
             {
               "id": "free_cooling_dt_start_k",
@@ -1073,9 +1064,6 @@
               "label": {
                 "en": "Rotor speed during de-icing"
               },
-              "hint": {
-                "en": "Heat exchanger rotor speed while de-icing runs."
-              },
               "units": {
                 "en": "%"
               },
@@ -1089,9 +1077,6 @@
               "type": "number",
               "label": {
                 "en": "Supply fan during de-icing"
-              },
-              "hint": {
-                "en": "Supply fan speed while de-icing runs."
               },
               "units": {
                 "en": "%"
@@ -1107,9 +1092,6 @@
               "label": {
                 "en": "Exhaust fan during de-icing"
               },
-              "hint": {
-                "en": "Exhaust fan speed while de-icing runs."
-              },
               "units": {
                 "en": "%"
               },
@@ -1117,83 +1099,6 @@
               "min": 0,
               "max": 100,
               "step": 1
-            },
-            {
-              "id": "deicing_rotor_start_temperature",
-              "type": "label",
-              "label": {
-                "en": "Rotor reduction below exhaust air temperature"
-              },
-              "hint": {
-                "en": "The rotor is slowed down when the exhaust air is colder than this. Read-only, configured on the unit."
-              },
-              "value": "-"
-            },
-            {
-              "id": "deicing_fan_start_temperature",
-              "type": "label",
-              "label": {
-                "en": "Fan reduction below exhaust air temperature"
-              },
-              "hint": {
-                "en": "The fans are adjusted when the exhaust air is colder than this. Read-only, configured on the unit."
-              },
-              "value": "-"
-            },
-            {
-              "id": "deicing_active_time",
-              "type": "label",
-              "label": {
-                "en": "De-icing duration"
-              },
-              "hint": {
-                "en": "How long each de-icing cycle runs. Read-only, configured on the unit."
-              },
-              "value": "-"
-            },
-            {
-              "id": "deicing_max_off_time",
-              "type": "label",
-              "label": {
-                "en": "Longest pause between cycles"
-              },
-              "hint": {
-                "en": "Pause between de-icing cycles at milder outdoor temperatures. Read-only, configured on the unit."
-              },
-              "value": "-"
-            },
-            {
-              "id": "deicing_off_time_ramp_start_temperature",
-              "type": "label",
-              "label": {
-                "en": "Pause starts shortening at outdoor temperature"
-              },
-              "hint": {
-                "en": "Below this outdoor temperature the pause between cycles gets shorter. Read-only, configured on the unit."
-              },
-              "value": "-"
-            },
-            {
-              "id": "deicing_min_off_time",
-              "type": "label",
-              "label": {
-                "en": "Shortest pause between cycles"
-              },
-              "hint": {
-                "en": "Pause between de-icing cycles at the coldest outdoor temperatures. Read-only, configured on the unit."
-              },
-              "value": "-"
-            },
-            {
-              "id": "deicing_off_time_ramp_end_temperature",
-              "type": "label",
-              "label": {
-                "en": "Shortest pause from outdoor temperature"
-              },
-              "hint": {
-                "en": "At and below this outdoor temperature the shortest pause is used. Read-only, configured on the unit."
-              },
-              "value": "-"
             }
           ]
         },
@@ -1489,7 +1394,6 @@
       "capabilities": [
         "measure_temperature",
         "measure_temperature.outdoor",
-        "measure_temperature.supply",
         "measure_temperature.exhaust",
         "measure_temperature.extract",
         "target_temperature",
@@ -1551,11 +1455,6 @@
             "en": "Outdoor air temperature"
           }
         },
-        "measure_temperature.supply": {
-          "title": {
-            "en": "Supply air temperature"
-          }
-        },
         "measure_temperature.exhaust": {
           "title": {
             "en": "Exhaust air temperature"
@@ -1568,7 +1467,7 @@
         },
         "target_temperature": {
           "title": {
-            "en": "Supply air setpoint"
+            "en": "Supply air target temperature"
           },
           "min": 10,
           "max": 30,
@@ -1765,10 +1664,10 @@
               "id": "target_temperature_home",
               "type": "number",
               "label": {
-                "en": "Supply air setpoint, home"
+                "en": "Target temperature, home"
               },
               "hint": {
-                "en": "Used in Home, High, Fireplace, and Cooker operation. The supply air temperature the unit regulates towards."
+                "en": "Used in Home, High, Fireplace, and Cooker operation."
               },
               "units": {
                 "en": "degC"
@@ -1782,10 +1681,10 @@
               "id": "target_temperature_away",
               "type": "number",
               "label": {
-                "en": "Supply air setpoint, away"
+                "en": "Target temperature, away"
               },
               "hint": {
-                "en": "Used in Away operation. The supply air temperature the unit regulates towards."
+                "en": "Used in Away operation."
               },
               "units": {
                 "en": "degC"
@@ -1860,10 +1759,7 @@
               "value": 600,
               "min": 0,
               "max": 18000,
-              "step": 1,
-              "hint": {
-                "en": "Once free cooling has started, it runs at least this long before it can stop."
-              }
+              "step": 1
             },
             {
               "id": "free_cooling_dt_start_k",
@@ -1924,9 +1820,6 @@
               "label": {
                 "en": "Rotor speed during de-icing"
               },
-              "hint": {
-                "en": "Heat exchanger rotor speed while de-icing runs."
-              },
               "units": {
                 "en": "%"
               },
@@ -1940,9 +1833,6 @@
               "type": "number",
               "label": {
                 "en": "Supply fan during de-icing"
-              },
-              "hint": {
-                "en": "Supply fan speed while de-icing runs."
               },
               "units": {
                 "en": "%"
@@ -1958,9 +1848,6 @@
               "label": {
                 "en": "Exhaust fan during de-icing"
               },
-              "hint": {
-                "en": "Exhaust fan speed while de-icing runs."
-              },
               "units": {
                 "en": "%"
               },
@@ -1968,83 +1855,6 @@
               "min": 0,
               "max": 100,
               "step": 1
-            },
-            {
-              "id": "deicing_rotor_start_temperature",
-              "type": "label",
-              "label": {
-                "en": "Rotor reduction below exhaust air temperature"
-              },
-              "hint": {
-                "en": "The rotor is slowed down when the exhaust air is colder than this. Read-only, configured on the unit."
-              },
-              "value": "-"
-            },
-            {
-              "id": "deicing_fan_start_temperature",
-              "type": "label",
-              "label": {
-                "en": "Fan reduction below exhaust air temperature"
-              },
-              "hint": {
-                "en": "The fans are adjusted when the exhaust air is colder than this. Read-only, configured on the unit."
-              },
-              "value": "-"
-            },
-            {
-              "id": "deicing_active_time",
-              "type": "label",
-              "label": {
-                "en": "De-icing duration"
-              },
-              "hint": {
-                "en": "How long each de-icing cycle runs. Read-only, configured on the unit."
-              },
-              "value": "-"
-            },
-            {
-              "id": "deicing_max_off_time",
-              "type": "label",
-              "label": {
-                "en": "Longest pause between cycles"
-              },
-              "hint": {
-                "en": "Pause between de-icing cycles at milder outdoor temperatures. Read-only, configured on the unit."
-              },
-              "value": "-"
-            },
-            {
-              "id": "deicing_off_time_ramp_start_temperature",
-              "type": "label",
-              "label": {
-                "en": "Pause starts shortening at outdoor temperature"
-              },
-              "hint": {
-                "en": "Below this outdoor temperature the pause between cycles gets shorter. Read-only, configured on the unit."
-              },
-              "value": "-"
-            },
-            {
-              "id": "deicing_min_off_time",
-              "type": "label",
-              "label": {
-                "en": "Shortest pause between cycles"
-              },
-              "hint": {
-                "en": "Pause between de-icing cycles at the coldest outdoor temperatures. Read-only, configured on the unit."
-              },
-              "value": "-"
-            },
-            {
-              "id": "deicing_off_time_ramp_end_temperature",
-              "type": "label",
-              "label": {
-                "en": "Shortest pause from outdoor temperature"
-              },
-              "hint": {
-                "en": "At and below this outdoor temperature the shortest pause is used. Read-only, configured on the unit."
-              },
-              "value": "-"
             }
           ]
         },

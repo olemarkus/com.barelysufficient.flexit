@@ -1739,21 +1739,6 @@ describe('UnitRegistry', () => {
     expect(mockDevice.setCapabilityValue.calledWith('dehumidification_active', false)).to.equal(true);
   });
 
-  it('publishes supply air temperature as its own sensor alongside the thermostat value', () => {
-    const mockDevice = makeMockDevice();
-    registry.register('test_unit', mockDevice);
-
-    const unit = { unitId: 'test_unit', devices: new Set([mockDevice]) };
-    (registry as any).distributeData(unit, { measure_temperature: 19.5 });
-
-    expect(mockDevice.setCapabilityValue.calledWith('measure_temperature', 19.5)).to.equal(true);
-    expect(mockDevice.setCapabilityValue.calledWith('measure_temperature.supply', 19.5)).to.equal(true);
-
-    mockDevice.setCapabilityValue.resetHistory();
-    (registry as any).distributeData(unit, { measure_humidity: 34 });
-    expect(mockDevice.setCapabilityValue.calledWith('measure_temperature.supply', sinon.match.any)).to.equal(false);
-  });
-
   it('publishes free cooling capability from actual ventilation mode', () => {
     const mockDevice = makeMockDevice();
     registry.register('test_unit', mockDevice);
@@ -1845,43 +1830,6 @@ describe('UnitRegistry', () => {
     expect(syncedKeys.includes('free_cooling_dt_stop_k')).to.equal(false);
     expect(syncedKeys.includes('deicing_rotor_speed_percent')).to.equal(false);
     expect(syncedKeys.includes('deicing_supply_fan_percent')).to.equal(false);
-  });
-
-  it('syncs read-only unit values into label settings only when the displayed text changes', () => {
-    const mockDevice = makeMockDevice();
-    registry.register('test_unit', mockDevice);
-
-    const unit = { unitId: 'test_unit', devices: new Set([mockDevice]) };
-    const polled = {
-      deicing_rotor_start_temperature: 0,
-      deicing_fan_start_temperature: -0.02,
-      deicing_active_time: 420,
-      deicing_max_off_time: 6900,
-      deicing_off_time_ramp_start_temperature: 0,
-      deicing_min_off_time: 1800,
-      deicing_off_time_ramp_end_temperature: -9.0000019,
-    };
-    (registry as any).distributeData(unit, polled);
-
-    expect(mockDevice.settings).to.include({
-      deicing_rotor_start_temperature: '0 °C',
-      deicing_fan_start_temperature: '0 °C',
-      deicing_active_time: '420 s',
-      deicing_max_off_time: '6900 s',
-      deicing_off_time_ramp_start_temperature: '0 °C',
-      deicing_min_off_time: '1800 s',
-      deicing_off_time_ramp_end_temperature: '-9 °C',
-    });
-
-    mockDevice.setSettings.resetHistory();
-    (registry as any).distributeData(unit, polled);
-    const repeatedLabelKeys = mockDevice.setSettings.getCalls()
-      .flatMap((call) => Object.keys(call.args[0] ?? {}))
-      .filter((key) => key in polled);
-    expect(repeatedLabelKeys).to.deep.equal([]);
-
-    (registry as any).distributeData(unit, { deicing_active_time: 480.4 });
-    expect(mockDevice.settings.deicing_active_time).to.equal('480 s');
   });
 
   it('skips free cooling dT and de-icing writes when the unit already reports the requested value', async () => {

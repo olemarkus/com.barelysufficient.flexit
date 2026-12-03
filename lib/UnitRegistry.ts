@@ -236,13 +236,6 @@ const BACNET_OBJECTS = {
   deicingRotorSpeed: { type: OBJECT_TYPE.ANALOG_VALUE, instance: 1852 },
   deicingSupplyFanSpeed: { type: OBJECT_TYPE.ANALOG_VALUE, instance: 1878 },
   deicingExhaustFanSpeed: { type: OBJECT_TYPE.ANALOG_VALUE, instance: 1958 },
-  deicingRotorStartTemperature: { type: OBJECT_TYPE.ANALOG_VALUE, instance: 1939 },
-  deicingFanStartTemperature: { type: OBJECT_TYPE.ANALOG_VALUE, instance: 1938 },
-  deicingActivationTime: { type: OBJECT_TYPE.POSITIVE_INTEGER_VALUE, instance: 272 },
-  deicingMaxOffTime: { type: OBJECT_TYPE.POSITIVE_INTEGER_VALUE, instance: 298 },
-  deicingMinOffTime: { type: OBJECT_TYPE.POSITIVE_INTEGER_VALUE, instance: 299 },
-  deicingOffTimeRampStartTemperature: { type: OBJECT_TYPE.ANALOG_VALUE, instance: 1942 },
-  deicingOffTimeRampEndTemperature: { type: OBJECT_TYPE.ANALOG_VALUE, instance: 1943 },
   rapidVentilationTrigger: { type: OBJECT_TYPE.MULTI_STATE_VALUE, instance: 357 },
   rapidVentilationRuntime: { type: OBJECT_TYPE.POSITIVE_INTEGER_VALUE, instance: 293 },
   rapidVentilationRemaining: { type: OBJECT_TYPE.ANALOG_VALUE, instance: 2031 },
@@ -395,7 +388,6 @@ const CAPABILITY_MAPPINGS = [
   { dataKey: 'measure_temperature', capability: 'measure_temperature' },
   { dataKey: 'measure_temperature.outdoor', capability: 'measure_temperature.outdoor' },
   // Supply air again as its own sensor tile; the thermostat view alone shows measure_temperature.
-  { dataKey: 'measure_temperature', capability: 'measure_temperature.supply' },
   { dataKey: 'measure_temperature.exhaust', capability: 'measure_temperature.exhaust' },
   { dataKey: 'measure_temperature.extract', capability: 'measure_temperature.extract' },
   { dataKey: 'measure_heat_exchanger_speed_percent', capability: 'measure_heat_exchanger_speed_percent' },
@@ -420,13 +412,6 @@ interface AnalogSettingPoint {
   normalize: (value: unknown) => number;
   label: string;
   writeGroup: string;
-}
-
-/** A value only the unit can change, shown as a formatted read-only label setting. */
-interface ReadOnlyLabelPoint {
-  objectId: { type: number; instance: number };
-  settingKey: string;
-  format: (value: number) => string | undefined;
 }
 
 const FREE_COOLING_DT_POINTS: Record<'start' | 'stop', AnalogSettingPoint> = {
@@ -468,49 +453,10 @@ const DEICING_PERCENT_POINTS: Record<'rotorSpeed' | 'supplyFan' | 'exhaustFan', 
     writeGroup: DEICING_WRITE_GROUP,
   },
 };
-// Matches what Flexit GO exposes: these are configured on the unit and only displayed here.
-const READ_ONLY_LABEL_POINTS: ReadonlyArray<ReadOnlyLabelPoint> = [
-  {
-    objectId: BACNET_OBJECTS.deicingRotorStartTemperature,
-    settingKey: 'deicing_rotor_start_temperature',
-    format: formatTemperatureLabel,
-  },
-  {
-    objectId: BACNET_OBJECTS.deicingFanStartTemperature,
-    settingKey: 'deicing_fan_start_temperature',
-    format: formatTemperatureLabel,
-  },
-  {
-    objectId: BACNET_OBJECTS.deicingActivationTime,
-    settingKey: 'deicing_active_time',
-    format: formatSecondsLabel,
-  },
-  {
-    objectId: BACNET_OBJECTS.deicingMaxOffTime,
-    settingKey: 'deicing_max_off_time',
-    format: formatSecondsLabel,
-  },
-  {
-    objectId: BACNET_OBJECTS.deicingOffTimeRampStartTemperature,
-    settingKey: 'deicing_off_time_ramp_start_temperature',
-    format: formatTemperatureLabel,
-  },
-  {
-    objectId: BACNET_OBJECTS.deicingMinOffTime,
-    settingKey: 'deicing_min_off_time',
-    format: formatSecondsLabel,
-  },
-  {
-    objectId: BACNET_OBJECTS.deicingOffTimeRampEndTemperature,
-    settingKey: 'deicing_off_time_ramp_end_temperature',
-    format: formatTemperatureLabel,
-  },
-];
 // Polled under their setting key, so the settings sync can read them straight from poll data.
 const POLLED_SETTING_POINTS = [
   ...Object.values(FREE_COOLING_DT_POINTS),
   ...Object.values(DEICING_PERCENT_POINTS),
-  ...READ_ONLY_LABEL_POINTS,
 ];
 
 const MODE_RF_INPUT_MAP: Record<number, 'home' | 'away' | 'high' | 'fireplace'> = {
@@ -609,15 +555,6 @@ function resolveDeicingActive(data: Record<string, number>): boolean | undefined
   const fanActive = resolveBinaryFlag(data.deicing_fan_active);
   if (rotorActive === undefined && fanActive === undefined) return undefined;
   return rotorActive === true || fanActive === true;
-}
-
-function formatTemperatureLabel(value: number): string {
-  // Number() drops trailing zeros and turns -0 into 0.
-  return `${Number(value.toFixed(1))} °C`;
-}
-
-function formatSecondsLabel(value: number): string {
-  return `${Math.round(value)} s`;
 }
 
 function resolveFreeCoolingActive(data: Record<string, number>): boolean | undefined {
@@ -3359,7 +3296,6 @@ export class UnitRegistry {
         this.syncTargetTemperatureSettings(device, data);
         this.syncFreeCoolingSettings(device, data);
         this.syncDeicingSettings(device, data);
-        this.syncReadOnlyLabelSettings(device, data);
         this.syncFanProfileSettings(device, data);
         this.syncFireplaceDurationSetting(device, data[FIREPLACE_DURATION_DATA_KEY]);
         this.syncHighDurationSetting(device, data[HIGH_DURATION_DATA_KEY]);
@@ -3804,28 +3740,6 @@ export class UnitRegistry {
           updates[settingKey] = normalized;
         }
       }
-    }
-
-    private syncReadOnlyLabelSettings(device: FlexitDevice, data: Record<string, number>) {
-      const updates: Record<string, string> = {};
-
-      for (const { settingKey, format } of READ_ONLY_LABEL_POINTS) {
-        const rawValue = data[settingKey];
-        if (rawValue === undefined || !Number.isFinite(rawValue)) continue;
-
-        const label = format(rawValue);
-        if (label === undefined || device.getSetting(settingKey) === label) continue;
-        updates[settingKey] = label;
-      }
-
-      if (Object.keys(updates).length === 0) return;
-
-      this.updateDeviceSettings(device, updates).catch((err) => {
-        this.log(
-          `[UnitRegistry] Failed to sync read-only unit settings for ${device.getData().unitId}:`,
-          err,
-        );
-      });
     }
 
     private syncFanProfileSettings(device: FlexitDevice, data: Record<string, number>) {

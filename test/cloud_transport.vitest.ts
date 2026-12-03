@@ -411,7 +411,6 @@ describe('Cloud transport – UnitRegistry integration', () => {
     // Check that capabilities were set
     expect(mock.device.setCapabilityValue.called).toBe(true);
     expect(mock.capabilityValues['measure_temperature']).toBe(21.5);
-    expect(mock.capabilityValues['measure_temperature.supply']).toBe(21.5);
     expect(mock.capabilityValues['measure_temperature.outdoor']).toBe(5.2);
     expect(mock.capabilityValues['measure_temperature.exhaust']).toBe(22.0);
     expect(mock.capabilityValues['measure_temperature.extract']).toBe(23.1);
@@ -1330,23 +1329,18 @@ describe('Cloud transport – UnitRegistry integration', () => {
     expect(settingsCalls.some((value: any) => value?.deicing_exhaust_fan_percent === 60)).toBe(true);
   });
 
-  it('publishes de-icing state and read-only unit values from cloud data', async () => {
+  it('publishes de-icing state from cloud data', async () => {
     const client = makeMockCloudClient({
       sensorValues: [
         ...defaultSensorValues(),
         { type: OBJ.BINARY_VALUE, instance: 404, value: 0 }, // de-icing rotor request
         { type: OBJ.BINARY_VALUE, instance: 405, value: 1 }, // de-icing fan request
-        { type: OBJ.POSITIVE_INTEGER_VALUE, instance: 272, value: 420 }, // de-icing activation time
-        { type: OBJ.ANALOG_VALUE, instance: 1943, value: -9 }, // off-time ramp end
       ],
     });
     registry.registerCloud(UNIT_ID, mock.device, { plantId: PLANT_ID, client });
     await sleep(100);
 
     expect(mock.capabilityValues['deicing_active']).toBe(true);
-    const settingsCalls = mock.setSettings.getCalls().map((call: any) => call.args[0]);
-    expect(settingsCalls.some((value: any) => value?.deicing_active_time === '420 s')).toBe(true);
-    expect(settingsCalls.some((value: any) => value?.deicing_off_time_ramp_end_temperature === '-9 °C')).toBe(true);
   });
 
   it('computes filter life correctly from cloud data', async () => {
