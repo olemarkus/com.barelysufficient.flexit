@@ -18,6 +18,7 @@
     "dehumidification_active",
     "free_cooling_active",
     "measure_heat_exchanger_speed_percent",
+    "deicing_active",
     "measure_power",
     "fan_mode",
     "ventilation_stopped",
@@ -44,6 +45,11 @@
     "free_cooling_active": {
       "title": {
         "en": "Free cooling active"
+      }
+    },
+    "deicing_active": {
+      "title": {
+        "en": "De-icing active"
       }
     },
     "ventilation_stopped": {
@@ -275,13 +281,16 @@
           "label": {
             "en": "Enable free cooling"
           },
-          "value": false
+          "value": false,
+          "hint": {
+            "en": "Lets the unit cool the home with outdoor air when it is cooler outside: heat recovery is bypassed and ventilation runs on high. The unit decides when it runs, based on the settings below."
+          }
         },
         {
           "id": "free_cooling_extract_temp_setpoint",
           "type": "number",
           "label": {
-            "en": "Free cooling temperature setpoint"
+            "en": "Extract air setpoint"
           },
           "units": {
             "en": "degC"
@@ -289,13 +298,16 @@
           "value": 22,
           "min": 10,
           "max": 30,
-          "step": 0.5
+          "step": 0.5,
+          "hint": {
+            "en": "Based on the extract air temperature, the air leaving the rooms. Free cooling can start when the extract air is warmer than this, and stops when the extract air has cooled below it."
+          }
         },
         {
           "id": "free_cooling_outside_temp_limit",
           "type": "number",
           "label": {
-            "en": "Outside temperature limit"
+            "en": "Outdoor temperature limit"
           },
           "units": {
             "en": "degC"
@@ -303,7 +315,10 @@
           "value": 18,
           "min": 10,
           "max": 30,
-          "step": 0.5
+          "step": 0.5,
+          "hint": {
+            "en": "Free cooling only starts when the outdoor air is warmer than this. It does not stop a free cooling cycle that is already running."
+          }
         },
         {
           "id": "free_cooling_min_on_time_seconds",
@@ -317,6 +332,101 @@
           "value": 600,
           "min": 0,
           "max": 18000,
+          "step": 1
+        },
+        {
+          "id": "free_cooling_dt_start_k",
+          "type": "number",
+          "label": {
+            "en": "Start difference, extract vs outdoor"
+          },
+          "hint": {
+            "en": "Free cooling only starts when the outdoor air is at least this much colder than the extract air."
+          },
+          "units": {
+            "en": "K"
+          },
+          "value": 1.5,
+          "min": 0,
+          "max": 10,
+          "step": 0.5
+        },
+        {
+          "id": "free_cooling_dt_stop_k",
+          "type": "number",
+          "label": {
+            "en": "Stop difference, extract vs outdoor"
+          },
+          "hint": {
+            "en": "Free cooling stops when the difference between extract air and outdoor air drops below this. Must be lower than the start difference."
+          },
+          "units": {
+            "en": "K"
+          },
+          "value": 0.5,
+          "min": 0,
+          "max": 10,
+          "step": 0.5
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "label": {
+        "en": "De-icing"
+      },
+      "children": [
+        {
+          "id": "deicing_enabled",
+          "type": "checkbox",
+          "label": {
+            "en": "Enable de-icing"
+          },
+          "hint": {
+            "en": "Protects the heat exchanger against ice when it is cold outside."
+          },
+          "value": true
+        },
+        {
+          "id": "deicing_rotor_speed_percent",
+          "type": "number",
+          "label": {
+            "en": "Rotor speed during de-icing"
+          },
+          "units": {
+            "en": "%"
+          },
+          "value": 100,
+          "min": 0,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "id": "deicing_supply_fan_percent",
+          "type": "number",
+          "label": {
+            "en": "Supply fan during de-icing"
+          },
+          "units": {
+            "en": "%"
+          },
+          "value": 15,
+          "min": 0,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "id": "deicing_exhaust_fan_percent",
+          "type": "number",
+          "label": {
+            "en": "Exhaust fan during de-icing"
+          },
+          "units": {
+            "en": "%"
+          },
+          "value": 75,
+          "min": 0,
+          "max": 100,
           "step": 1
         }
       ]
