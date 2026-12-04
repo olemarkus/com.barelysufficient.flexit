@@ -106,5 +106,8 @@
   },
   "1.14.2": {
     "en": "Fixed local pairing for Nordic units that advertise a controller serial. Fireplace ventilation now recovers when the unit's trigger is stuck, and cloud devices no longer send overlapping mode changes."
+  },
+  "1.15.0": {
+    "en": "Added de-icing settings for the heat exchanger rotor and fans, a De-icing active indicator, and settings for the temperature differences that start and stop free cooling. The free cooling settings now explain when free cooling starts and stops.\n\nNew Flow actions set the free cooling extract air setpoint and outdoor temperature limit. Free cooling, dehumidification, stopped ventilation and filter life are now logged in Insights."
   }
 }
