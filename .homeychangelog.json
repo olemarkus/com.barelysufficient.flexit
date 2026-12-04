@@ -109,5 +109,8 @@
   },
   "1.15.0": {
     "en": "Added de-icing settings for the heat exchanger rotor and fans, a De-icing active indicator, and settings for the temperature differences that start and stop free cooling. The free cooling settings now explain when free cooling starts and stops.\n\nNew Flow actions set the free cooling extract air setpoint and outdoor temperature limit. Free cooling, dehumidification, stopped ventilation and filter life are now logged in Insights."
+  },
+  "1.16.0": {
+    "en": "Added a free cooling setting for how far above the extract air setpoint the extract air must be before free cooling starts. The unit uses 2 K from the factory, so a setpoint of 23 starts free cooling at 25."
   }
 }
