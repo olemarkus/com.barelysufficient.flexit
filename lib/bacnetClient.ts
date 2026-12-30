@@ -18,7 +18,33 @@ type BacnetModule = {
 
 const clientsByPort = new Map<number, BacnetClient>();
 let bacnetLogger: BacnetLogger | undefined;
-const defaultBacnetModule = Bacnet as unknown as BacnetModule;
+const LOGGED_PACKET_BYTES = 64;
+
+/**
+ * bacstack decodes packets inside the UDP socket callback without guarding against malformed input,
+ * so any host on the network could crash the app with a truncated packet. Drop such packets instead.
+ * bacstack binds `_receiveData` in its constructor, so it has to be overridden here, not on an instance.
+ * A request whose reply is dropped is settled by the caller's own timeout.
+ */
+class PacketGuardedBacnet extends Bacnet {
+  _receiveData(packet: unknown, remoteAddress?: string) {
+    try {
+      super._receiveData(packet, remoteAddress);
+    } catch (err) {
+      bacnetLogger?.error('bacnet.client.packet_dropped', 'Dropped BACnet packet that could not be processed', err, {
+        component: 'bacnet',
+        port: this._settings.port,
+        remoteAddress,
+        ...(Buffer.isBuffer(packet) ? {
+          packetLength: packet.length,
+          packetHex: packet.toString('hex', 0, LOGGED_PACKET_BYTES),
+        } : {}),
+      });
+    }
+  }
+}
+
+const defaultBacnetModule = PacketGuardedBacnet as unknown as BacnetModule;
 let bacnetModule = defaultBacnetModule;
 
 export function setBacnetLogger(logger: BacnetLogger) {

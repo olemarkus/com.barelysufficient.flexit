@@ -1,9 +1,12 @@
 import dgram from 'dgram';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import sinon from 'sinon';
+import { findStructuredLog } from './logging_test_utils';
 import { getFreePort, sleep } from './test_utils.ts';
 
 import Bacnet from 'bacstack';
+import { getBacnetClient, resetBacnetClientStateForTests, setBacnetLogger } from '../lib/bacnetClient.ts';
+import { createRuntimeLogger } from '../lib/logging.ts';
 import { UnitRegistry } from '../lib/UnitRegistry.ts';
 import { FakeBacnetServer } from '../scripts/fake-unit/bacnetServer.ts';
 import { FakeNordicUnitState } from '../scripts/fake-unit/state.ts';
@@ -320,6 +323,50 @@ describe('UnitRegistry fake-unit e2e', { timeout: 10000 }, () => {
     client?.close();
     server?.stop();
     await sleep(25);
+  });
+
+  describe('with the app BACnet client', () => {
+    // AddListElement request cut off inside its object identifier.
+    const TRUNCATED_REQUEST = Buffer.from('810a000c0104000501080c00', 'hex');
+    const SENDER_ADDRESS = '127.0.0.4';
+    let sink: { log: sinon.SinonStub; error: sinon.SinonStub };
+
+    beforeEach(async () => {
+      client.close();
+      sink = { log: sinon.stub(), error: sinon.stub() };
+      client = getBacnetClient(serverPort);
+      await waitForSocketListening(transportSocketFromClient(client));
+      getBacnetClientStub.returns(client);
+      // After the registry is constructed, which installs its own logger.
+      setBacnetLogger(createRuntimeLogger(sink, { component: 'registry' }));
+    });
+
+    afterEach(() => {
+      resetBacnetClientStateForTests();
+    });
+
+    it('drops a truncated request and keeps polling the unit', async () => {
+      const sender = dgram.createSocket('udp4');
+      try {
+        await new Promise<void>((resolve) => {
+          sender.bind(0, SENDER_ADDRESS, resolve);
+        });
+        sender.send(TRUNCATED_REQUEST, serverPort, CLIENT_BIND_ADDRESS);
+        await waitFor(() => sink.error.called);
+      } finally {
+        sender.close();
+      }
+
+      const log = findStructuredLog(sink.error, 'bacnet.client.packet_dropped');
+      expect(log?.remoteAddress).toBe(SENDER_ADDRESS);
+      expect(log?.port).toBe(serverPort);
+      expect(log?.packetHex).toBe(TRUNCATED_REQUEST.toString('hex'));
+      expect(log?.error?.message).toContain('Received 11');
+
+      const device = makeMockDevice(SERVER_BIND_ADDRESS, serverPort, 0);
+      registry.register('test_unit', device);
+      await waitFor(() => device.setCapabilityValue.called);
+    });
   });
 
   it('resets filter timer using Flexit GO compatible AV:285 write', async () => {
