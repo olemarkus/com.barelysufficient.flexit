@@ -112,5 +112,8 @@
   },
   "1.16.0": {
     "en": "Added a free cooling setting for how far above the extract air setpoint the extract air must be before free cooling starts. The unit uses 2 K from the factory, so a setpoint of 23 starts free cooling at 25."
+  },
+  "1.16.1": {
+    "en": "Fixed a crash that could occur when another device on the network sent an incomplete BACnet message."
   }
 }
